@@ -20,8 +20,8 @@ Help people build the right product and build it well from scratch using AI agen
 | --- | --- |
 | Requirements Engineering | Gather evidence, assess whether to build, model the need, and agree on requirements and ways to check them. The human and agent agree on the depth of work and when to advance. |
 | Design | Collaborate on the design and its tradeoffs through the first complete release. The human chooses which design to adopt. Both the human and lead agent must agree the whole design is ready before Implementation starts. |
-| Implementation | Generate code and tests and verify work against the approved requirements and design. Deliver through milestones from MVP to first complete release. Detailed workflow remains to be elicited. |
-| Maintenance | Begin after the first complete release satisfies its agreed criteria. Evaluate new features and patches as increments and revisit earlier phases as needed. Detailed workflow remains to be elicited. |
+| Implementation | Generate code and tests and verify work against the approved requirements and design. Deliver through milestones from MVP to first complete release using the issue workflow below. |
+| Maintenance | Begin after the first complete release satisfies its agreed criteria. Evaluate features, patches, and dependency updates against the existing requirements, design, and verification rules. |
 
 Validation and verification continue across phases. New evidence can reopen earlier decisions. Milestones are planned in both Requirements Engineering and Design. They organize delivery within the approved design. MVP and first complete release may coincide if the agreed scope supports it.
 
@@ -41,6 +41,34 @@ Validation and verification continue across phases. New evidence can reopen earl
 - Optionally delegate alternative designs to subagents using the same criteria. Present meaningfully different proposals together for the human to compare. Branches, commits, and web views are implementation options.
 - The approval applies to the whole design through the first complete release. Work can still be organized and delivered by milestone after approval.
 
+## Implementation workflow
+
+During Design, the human and lead agent agree on the verification needed for each issue, who performs it, and what evidence the human expects. Evidence can include screenshots or video where useful. The orchestrator uses the task graph to select ready issues and tracks their progress through a Kanban-style workflow.
+
+1. **Implement.** The developer agent writes the code and tests and iterates until the relevant checks pass.
+2. **Review code and tests.** An engineering QA agent checks that the tests are sound, exercises edge cases, and reviews the code against the approved design. The developer and engineering QA share the issue's environment so they can run the same checks and work with the same code and tests. If QA finds gaps, it can add tests and send findings to the orchestrator, which reactivates the developer and routes the revised work back through QA.
+3. **Validate against requirements.** A formal QA reviewer evaluates the changes against the requirements and issue acceptance criteria after engineering QA clears them. The reviewer records findings and evidence for the human.
+4. **Open a pull request for human review.** After formal QA clears the issue, the orchestrated workflow opens a pull request with both QA reviews and any evidence agreed during Design. The human reviews the result and can approve it or steer further work.
+5. **Route revisions.** The human gives steering to the orchestrator. It passes that direction to the developer and carries it through the applicable QA and review steps so the revised result is checked before returning to the human.
+
+### Integration and dependency readiness
+
+During Design, the human and lead agent agree on what evidence unlocks dependent issues. The criteria can reflect the project's CI pipeline, integration branch, release candidate process, and required checks. For example, a team may require an approved merge followed by fast checks, or wait for slower integration checks on a staged candidate. Eligibility to start dependent work and the human decision to accept or publish a milestone remain separate.
+
+Record the agreed rules in the approved design in a form the orchestrator can apply. At the transition to Implementation, activate orchestration skills configured for those rules and deactivate the Design skills. Preserve both the Design and Requirements Engineering baselines and their supporting artifacts so implementation and QA can trace the rules back to their rationale.
+
+## Maintenance workflow
+
+Maintenance starts from the accepted product baseline. Existing requirements, design decisions, and verification rules govern each increment. Review the impact of incoming changes before implementation, tracing them from stakeholder goals through affected use cases, domain models, requirements, and design. The depth of the review depends on what the change affects.
+
+| Change | Expected workflow |
+| --- | --- |
+| New feature | Check the proposed behavior against existing goals and commitments. Review affected use cases, domain models, requirements, design, and verification. Agree on and version any needed amendments before implementing the feature and its tests. |
+| Bug fix | Confirm the expected behavior against the existing baseline. Use a focused review, add a regression test or verification scenario, and implement the correction under the existing verification rules. |
+| Dependency update | Use a lightweight workflow. Check relevant compatibility impact, run the applicable existing checks, and commit the dependency update if those checks pass. |
+
+If a change conflicts with the baseline, surface the conflict for review before proceeding. A proposed change to an existing commitment needs an agreed amendment to the affected artifacts.
+
 ## Cross-phase candidate requirements
 
 - **Context and traceability.** Carry task scope, exclusions, relevant requirements and design decisions, progress, and acceptance evidence across providers. Give QA the agreed criteria and code standards it needs to verify work.
@@ -48,13 +76,19 @@ Validation and verification continue across phases. New evidence can reopen earl
 - **Access.** Allow an orchestrator to have a wider view than an implementer or reviewer. Enforce role- and task-specific access to files and project material independently of what context is sent to an agent.
 - **Task graph.** Help draft and review issues, dependencies, and acceptance criteria. Show milestones and epics with colors and labels, and make ready and blocked work visible. Expose readiness locally so an orchestrator can dispatch agents as needed in the current parallel work, accounting for work already claimed by humans or agents. How shared-file or interface conflicts affect dispatch is open.
 
+## Milestone and release control
+
+- The human decides whether to accept a milestone and continue to the next iteration of issues. The orchestrator tracks that decision and coordinates scheduling and release work, including tagging and creating a release on GitHub or the project's equivalent when authorized.
+- While MVP acceptance is pending, the orchestrator can prepare later-milestone work in a separate branch. It keeps that work associated with the pending decision and holds formal milestone advancement until the human agrees.
+- If the MVP needs changes, the orchestrator parks affected work at a resumable point. It preserves the branch, issue references, progress, and unresolved questions so the work can be found and reconsidered later.
+- The human and orchestrator decide where to address the feedback. A change to an agreed requirement reopens Requirements Engineering. A change to how the requirements are satisfied reopens Design. After the relevant decisions are updated, the orchestrator reassesses parked work against the revised baseline before resuming it.
+
 ## Later product trials
 
 The UML ↔ code extension and a digital twin builder for interconnected microcontrollers are trial projects for the AI product development system once it is ready. For the UML trial, the current concept is to reuse BigUML for rendering, explore code generation from source UML, link operations to behavior diagrams, and consider editor-based tests. These are trial inputs rather than current implementation work.
 
 ## Open decisions
 
-- Elicit the Implementation and Maintenance workflows and their completion criteria.
-- Decide whether milestone acceptance can gate dispatch of otherwise ready work assigned to a later milestone.
+- Confirm when Maintenance changes require explicit human approval.
 - Specify how the task graph represents conflicts among otherwise independent issues.
 - Validate provider handoff, artifact versioning, access, and phase transition scenarios before selecting implementation mechanisms.
