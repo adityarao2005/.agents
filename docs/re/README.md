@@ -67,7 +67,9 @@ Maintenance starts from the accepted product baseline. Existing requirements, de
 | Bug fix | Confirm the expected behavior against the existing baseline. Use a focused review, add a regression test or verification scenario, and implement the correction under the existing verification rules. |
 | Dependency update | Use a lightweight workflow. Check relevant compatibility impact, run the applicable existing checks, and commit the dependency update if those checks pass. |
 
-If a change conflicts with the baseline, surface the conflict for review before proceeding. A proposed change to an existing commitment needs an agreed amendment to the affected artifacts.
+Before editing artifacts or code, assess the likely impact on existing commitments, consumers, and verification. The human and agent can jointly preauthorize categories of work within explicit limits. If a change falls outside those limits or needs to amend an existing commitment, surface the findings and agree on how to proceed before making the change.
+
+Maintenance can reopen Requirements Engineering or Design for an increment. Prioritize the change against the product's goals, keep the affected scope as small as practical, and amend the affected artifacts before implementation. Preserve prior decisions and verification evidence so changed and unaffected areas can both be accounted for. A larger redesign or rebuild requires an explicit decision justified by its impact and priority.
 
 ## Cross-phase candidate requirements
 
@@ -89,6 +91,5 @@ The UML ↔ code extension and a digital twin builder for interconnected microco
 
 ## Open decisions
 
-- Confirm when Maintenance changes require explicit human approval.
 - Specify how the task graph represents conflicts among otherwise independent issues.
 - Validate provider handoff, artifact versioning, access, and phase transition scenarios before selecting implementation mechanisms.
