@@ -2,6 +2,8 @@
 
 Living record for the AI product development system. Update this record as decisions change, keeping agreed direction, candidate requirements, and open questions distinct. This is an elicitation synthesis awaiting review.
 
+First analysis artifact is the [stakeholder goal model and alternatives review](stakeholder-goals.md).
+
 ## Statement of need
 
 Help people build the right product and build it well from scratch using AI agents, across domains, languages, and frameworks. Support the full development lifecycle and take advantage of native capabilities in tools such as Claude Code, Codex, Antigravity, and OpenCode. Broad applicability is a product goal. The initial integration scope remains open.
