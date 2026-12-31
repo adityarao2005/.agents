@@ -3,6 +3,7 @@
 Living record for the AI product development system. Update this record as decisions change, keeping agreed direction, candidate requirements, and open questions distinct. This is an elicitation synthesis awaiting review.
 
 First analysis artifact is the [stakeholder goal model and alternatives review](stakeholder-goals.md).
+Working diagrams and scenarios are in [system models](system-models.md).
 
 ## Statement of need
 
