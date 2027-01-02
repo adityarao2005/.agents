@@ -5,6 +5,7 @@ Working drafts for the AI product development system. Goal IDs refer to the [sta
 ## 1. Use cases
 
 Actors represent roles. A solo developer can fill every human role. Use cases inside the boundary describe what the product helps those actors accomplish.
+The user drives approval and progression by default. The user and lead agent can agree to use an external approval signal, such as an Approved issue label or project column. The orchestrator checks the agreed source for the decision and revision under review and waits if approval is missing or unclear. Coding agents receive direction from the orchestrator.
 
 ```mermaid
 flowchart LR
@@ -137,5 +138,4 @@ flowchart LR
 | Agent hits quota during a task | UC4–UC6. The orchestrator hands the same issue to another provider with its current state, pending checks, rationale, and access limits. |
 | Human requests changes to the MVP | UC7 with UC2 or UC3 as needed. The orchestrator parks affected later work, the human and agent revisit the relevant baseline, and parked work is reassessed before it resumes. |
 | Dependency update drops promised platform support | UC8. The impact check identifies the affected commitment before changes are made. The human and agent decide whether to keep support or agree on an amendment. |
-
-Start review with the use case boundaries and actors. In particular, check who owns the decision when a domain expert recommends adopting an existing solution but the product owner wants to build.
+| Approval arrives through the issue tracker | UC6. The user designates an Approved label for the issue review. The orchestrator waits for the agreed signal before proceeding under the integration rules. |

@@ -28,6 +28,8 @@ Help people build the right product and build it well from scratch using AI agen
 
 Validation and verification continue across phases. New evidence can reopen earlier decisions. Milestones are planned in both Requirements Engineering and Design. They organize delivery within the approved design. MVP and first complete release may coincide if the agreed scope supports it.
 
+The user drives approvals and progression by default. The user and lead agent can agree on a source for a specific approval, such as an issue label or project status. Where mutual agreement is required, that signal records the human side of the decision.
+
 ## Requirements Engineering
 
 1. Start with a problem or idea. The human and agent agree on the likely scope, stakeholders, and appropriate depth. A solo project may use a direct conversation and diagram review. A tool for hundreds of developers may require broader elicitation and stakeholder review.
