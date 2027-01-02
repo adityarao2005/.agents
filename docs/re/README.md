@@ -4,6 +4,7 @@ Living record for the AI product development system. Update this record as decis
 
 First analysis artifact is the [stakeholder goal model and alternatives review](stakeholder-goals.md).
 Working diagrams and scenarios are in [system models](system-models.md).
+The proposed MCP architecture is in [design notes](../design/README.md).
 
 ## Statement of need
 
