@@ -21,6 +21,20 @@ Install the executable outside worker-writable directories and enforce that boun
 - **Issue workspace.** Developer and engineering QA can share a task-scoped environment. Worktrees are candidates for separating Git changes. Filesystem access enforcement requires a separate boundary, such as a suitably configured container or VM. Choose isolation to match the project's needs.
 - **Optional integrations.** A long-lived daemon could support telemetry, agent routing, and remote steering. A dashboard could show progress and relay messages where the agent exposes an interface. Issue sync can target Jira or GitHub Issues and Projects, with GitHub Actions supplying CI evidence.
 
+## Role configuration and orchestration
+
+Project metadata maps roles to agent hosts and, where the host supports it, model selections. Roles include Requirements Engineering, Design, Implementation, review, and Maintenance. Presets can be overridden independently. A role can use a different agent or model from the preceding phase. Replacing a worker on an unfinished issue is a separate handoff that uses the same assignment state.
+
+The default Implementation orchestrator is a rules-based event loop. It reacts to issue, worker, review, CI, and user events. It dispatches eligible workers through MCP operations, recovers pending submissions, and waits for human approval at milestone boundaries. If steering requires judgment or a baseline amendment, it parks or cancels work under the agreed rules and hands the decision to a configured agent working with the human. Maintenance activates its configured agent after the human accepts the first complete release.
+
+A project may opt into an LLM-backed or agent-based orchestrator. It uses the same workflow tools, state, and approval gates. The default loop spends model tokens only when it dispatches an agent.
+
+### Operator visibility and session boundaries
+
+The daemon publishes project events independently of any coding-agent terminal. The MVP candidate is a status view and a live event feed exposed by the binary, showing launched workers, blocked issues, pending approvals, and where to steer. A phase handoff returns enough project information for the user to open that view. A browser dashboard or host-specific terminal integration can display the same events later. Whether a particular host can render updates inline is an adapter capability to verify.
+
+Resolve each role's agent and model at session launch. A change to project defaults applies to future launches. For an in-progress assignment, park at a resumable point and launch a replacement with the recorded task state. An adapter may support in-session model switching, but the core flow does not require it.
+
 ## First design experiment
 
 Use a single repository, a lead agent, and a worker that can resume on a second host. Verify that the user can approve a phase transition, the next phase exposes its tools, and the replacement worker receives current scope, rationale, and pending checks. Test that a stale tool invocation cannot advance the old phase and a canceled assignment cannot resume. Start with the local agent interface. Evaluate graph-driven parallel dispatch and the full QA loop as MVP scope decisions.
@@ -130,5 +144,5 @@ The human and lead agent can use the comparison to adopt a proposal, combine par
 2. The tool reads project metadata from `.agents/` to identify the approved Design revision, its RE baseline, the applicable issue graph and workflow rules, and the Design skills installed by the binary.
 3. Stage copies of the approved artifacts and the project-specific orchestration skills in a transition-specific temporary directory. Preserve relative paths and keep RE, Design, and skills in separate subdirectories. Check destination paths before publishing and stop on collisions. Keep the current Design files usable until the staged material is ready. Archive versus directory remains open.
 4. Commit the phase and baseline references to project metadata and switch tool permissions to Implementation. Deactivate the managed Design skills and remove their generated files where applicable. Preserve skills installed independently by the user.
-5. Return control to the current session with an explicit bootstrap message pointing it to the approved baselines, task graph, and dispatch and review rules. Where the host supports the switch, the current agent continues as orchestrator and dispatches eligible issues under the agreed priorities and milestone rules. If the host needs a fresh session, the user can resume from the same bootstrap information.
+5. Return control to the current session with an explicit bootstrap message pointing it to the approved baselines, task graph, and dispatch and review rules. Start the configured orchestrator with that bootstrap information. By default, the daemon event loop takes over dispatch. If the project selects an agent-based orchestrator, the current session can continue where the host supports the skill switch. A fresh session can use the same bootstrap information.
 6. Choose baseline protection to match the isolation design. The orchestrator can supply read-only files or workspace copies verified at the Send to QA gate. Keep the approved snapshot references outside the worker’s write scope so the check has a trusted reference. The server checks current phase and role on each gated action, even when a session still has earlier instructions or tool descriptions.
