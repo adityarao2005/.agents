@@ -59,7 +59,9 @@ sequenceDiagram
 
 The reviewer gets review skills, the issue's scope and acceptance criteria, relevant design rationale, and the agreed check evidence. It shares the issue directory and starts with a fresh conversation. Review stages follow the project's Design agreement, including engineering QA and formal requirements review where applicable.
 
-Bind each review request to its submitted revision. Proposed recovery behavior: a retry for the same submission recovers a completed push or missing notification without starting duplicate reviewers. When the project uses several review stages, the same submission can progress through them under the agreed rules.
+Bind each review request to its submitted revision. Record the pending request before pushing so it can be recovered if the daemon stops between the push and review dispatch.
+
+On startup, the daemon automatically checks pending submissions across every project it manages. It checks whether each submitted revision reached its expected remote branch, then resumes the applicable review step or recovers a missed notification. Use the recorded submission and review state to avoid launching duplicate reviewers. Canceled assignments stay ineligible, and recovery follows each project's existing approval and verification rules. When the project uses several review stages, the same submission can progress through them under the agreed rules.
 
 ## End-to-end lifecycle
 
