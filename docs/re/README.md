@@ -28,7 +28,7 @@ Help people build the right product and build it well from scratch using AI agen
 
 Validation and verification continue across phases. New evidence can reopen earlier decisions. Milestones are planned in both Requirements Engineering and Design. They organize delivery within the approved design. MVP and first complete release may coincide if the agreed scope supports it.
 
-The user drives approvals and progression by default. The user and lead agent can agree on a source for a specific approval, such as an issue label or project status. Where mutual agreement is required, that signal records the human side of the decision.
+The user drives approvals and progression by default. The project can define how approval is communicated. Direct confirmation, an issue label, and project status are possible signals. Where mutual agreement is required, that signal records the human side of the decision.
 
 ## Requirements Engineering
 
@@ -48,7 +48,7 @@ The user drives approvals and progression by default. The user and lead agent ca
 
 ## Implementation workflow
 
-During Design, the human and lead agent agree on the verification needed for each issue, who performs it, and what evidence the human expects. Evidence can include screenshots or video where useful. The orchestrator uses the task graph to select ready issues and tracks their progress through a Kanban-style workflow.
+During Design, the human and lead agent assess each issue against the design and agree on which review stages apply, who performs them, and what evidence the human expects. The steps below describe the full review path. Evidence can include screenshots or video where useful. The orchestrator uses the task graph to select ready issues and tracks their progress through a Kanban-style workflow.
 
 1. **Implement.** The developer agent writes the code and tests and iterates until the relevant checks pass.
 2. **Review code and tests.** An engineering QA agent checks that the tests are sound, exercises edge cases, and reviews the code against the approved design. The developer and engineering QA share the issue's environment so they can run the same checks and work with the same code and tests. If QA finds gaps, it can add tests and send findings to the orchestrator, which reactivates the developer and routes the revised work back through QA.
@@ -87,8 +87,9 @@ Maintenance can reopen Requirements Engineering or Design for an increment. Prio
 
 - The human decides whether to accept a milestone and continue to the next iteration of issues. The orchestrator tracks that decision and coordinates scheduling and release work, including tagging and creating a release on GitHub or the project's equivalent when authorized.
 - While MVP acceptance is pending, the orchestrator can prepare later-milestone work in a separate branch. It keeps that work associated with the pending decision and holds formal milestone advancement until the human agrees.
-- If the MVP needs changes, the orchestrator parks affected work at a resumable point. It preserves the branch, issue references, progress, and unresolved questions so the work can be found and reconsidered later.
-- The human and orchestrator decide where to address the feedback. A change to an agreed requirement reopens Requirements Engineering. A change to how the requirements are satisfied reopens Design. After the relevant decisions are updated, the orchestrator reassesses parked work against the revised baseline before resuming it.
+- If MVP feedback changes requirements or design, first check whether the change invalidates each in-progress issue. For an invalidated issue, the orchestrator stops execution, records the assignment as canceled, and removes the agent’s resumable state and isolated work. The canceled assignment must be ineligible for dispatch or recovery, including after an orchestrator restart or provider handoff. Retain the issue and cancellation reason for traceability. Otherwise, it parks the issue at a safe point and preserves its branch, references, and progress for reassessment.
+- The human and orchestrator decide where to address the feedback. A change to an agreed requirement reopens Requirements Engineering. A change to how the requirements are satisfied reopens Design. Reassess parked work against the revised baseline. Update the issue scope if the change affects it, then resume. If the scope still fits, resume as planned.
+- Design determines how to isolate and dispose of canceled work. Options include discarding a container, removing a worktree, or deleting a local branch. The project decides how to handle remote branches.
 
 ## Later product trials
 
